@@ -13,14 +13,15 @@ async function openTrain(page, init) {
   return errors;
 }
 
-test('the level grid shows 37 levels and the hub/daily cap agrees', async ({ page }) => {
+test('the level grid shows 38 levels and the hub/daily cap agrees', async ({ page }) => {
   const errors = await openTrain(page);
-  await expect(page.locator('#lvgrid .lv')).toHaveCount(37);
+  await expect(page.locator('#lvgrid .lv')).toHaveCount(38);
   await expect(page.locator('#lvgrid .lv').nth(34)).toHaveAttribute('aria-label', 'Level 35, 15 ga, màn thử thách');
   await expect(page.locator('#lvgrid .lv').nth(35)).toHaveAttribute('aria-label', 'Level 36, 15 ga');
   await expect(page.locator('#lvgrid .lv').nth(36)).toHaveAttribute('aria-label', 'Level 37, 15 ga');
+  await expect(page.locator('#lvgrid .lv').nth(37)).toHaveAttribute('aria-label', 'Level 38, 15 ga');
   const r = await page.evaluate(() => ({ usesTable: __rtd.usesTable, max: __rtd.LV_MAX, bb: BB.LV_MAX.train, bbd: BBD.maxLevel('train') }));
-  expect(r).toEqual({ usesTable: true, max: 37, bb: 37, bbd: 37 });
+  expect(r).toEqual({ usesTable: true, max: 38, bb: 38, bbd: 38 });
   expect(errors).toEqual([]);
 });
 
@@ -71,22 +72,22 @@ test('corrupt progress does not crash the game on boot', async ({ page }) => {
     localStorage.clear();
     localStorage.setItem('bb_stats', '{bad'); localStorage.setItem('bb_tablev_train', 'zz'); localStorage.setItem('rtd_best3', '3');
     sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
-  await expect(page.locator('#lvgrid .lv')).toHaveCount(37);
+  await expect(page.locator('#lvgrid .lv')).toHaveCount(38);
   await expect(page.locator('#startBtn')).toHaveText('Chơi Level 4 · 7 ga');
   expect(errors).toEqual([]);
 });
 
-test('level 37 (step) can be picked and started, with its table parameters', async ({ page }) => {
+test('level 38 (step) can be picked and started, with its table parameters', async ({ page }) => {
   const errors = await openTrain(page);
-  await pickLevel(page, '#lvgrid', 37);
-  await expect(page.locator('#lvgrid .lv').nth(36)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 37 · 15 ga');
-  await expect(page.locator('#hLevel')).toHaveText('Level 37 · 15 ga');
+  await pickLevel(page, '#lvgrid', 38);
+  await expect(page.locator('#lvgrid .lv').nth(37)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 38 · 15 ga');
+  await expect(page.locator('#hLevel')).toHaveText('Level 38 · 15 ga');
   await page.click('#startBtn');
   const s = await page.evaluate(() => ({ state: __rtd.state, level: __rtd.level, spec: { ...__rtd.spec },
-    want: { ...BBD.level('train', 37) }, ga: __rtd.map.stations.length }));
+    want: { ...BBD.level('train', 38) }, ga: __rtd.map.stations.length }));
   expect(s.state).toBe('countdown');
-  expect(s.level).toBe(37);
+  expect(s.level).toBe(38);
   expect(s.spec).toEqual(s.want);
   expect(s.spec.kind).toBe('step');
   expect(s.ga).toBe(15);
@@ -108,7 +109,7 @@ test('next-level flow: L11 leads on to L12, a peak announces the breather', asyn
   expect(await page.evaluate(() => __rtd.level)).toBe(16);
 });
 
-test('passing level 30 leads to L31 breather, L31 → L32 → L33 → L34 → L35 peak → L36 breather → L37 step, and L37 records stars and shows the finished state', async ({ page }) => {
+test('passing level 30 leads to L31 breather, L31 → L32 → L33 → L34 → L35 peak → L36 breather → L37 step → L38 step, and L38 records stars and shows the finished state', async ({ page }) => {
   await openTrain(page);
   await page.click('#startBtn');
   await page.evaluate(() => __rtd.endWith(30, 20, 20));
@@ -154,13 +155,19 @@ test('passing level 30 leads to L31 breather, L31 → L32 → L33 → L34 → L3
   await page.click('#rNext');
   expect(await page.evaluate(() => __rtd.level)).toBe(37);
   await page.evaluate(() => __rtd.endWith(37, 20, 20));
-  await expect(page.locator('#rTitle')).toContainText('Xong cả 37 level');
+  await expect(page.locator('#rTitle')).toHaveText('Qua Level 37! 🎉');
+  await expect(page.locator('#rDetail')).toHaveText('Level 38: tàu ra dày hơn.');
+  await expect(page.locator('#rNext')).toHaveText('Level 38 →');
+  await page.click('#rNext');
+  expect(await page.evaluate(() => __rtd.level)).toBe(38);
+  await page.evaluate(() => __rtd.endWith(38, 20, 20));
+  await expect(page.locator('#rTitle')).toContainText('Xong cả 38 level');
   await expect(page.locator('#rNext')).toHaveText('Chọn level khác');
   await page.click('#rNext');
   await expect(page.locator('#menu')).toBeVisible();
-  expect(await page.evaluate(() => [trainBest(), BB.gameStats('train').best, +localStorage.getItem('rtd_best3'), BB.gameStats('train').stars[37]])).toEqual([37, 37, 37, 3]);
-  await expect(page.locator('#bestTxt')).toHaveText('Đã qua cả 37 level');
-  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 37 · 15 ga');
+  expect(await page.evaluate(() => [trainBest(), BB.gameStats('train').best, +localStorage.getItem('rtd_best3'), BB.gameStats('train').stars[38]])).toEqual([38, 38, 38, 3]);
+  await expect(page.locator('#bestTxt')).toHaveText('Đã qua cả 38 level');
+  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 38 · 15 ga');
 });
 
 test('old progress keys still count: rtd_best3 only, and bb_stats stars', async ({ page }) => {
@@ -193,11 +200,11 @@ test('without the table (script blocked) the game still boots on the old 11 leve
   expect(errors).toEqual([]);
 });
 
-test('320 px phone: 37 tiles fit without sideways scroll; switch tap targets stay ≥ 44 px', async ({ page }) => {
+test('320 px phone: 38 tiles fit without sideways scroll; switch tap targets stay ≥ 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openTrain(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await pickLevel(page, '#lvgrid', 37);
+  await pickLevel(page, '#lvgrid', 38);
   await page.click('#startBtn');
   const t = await page.evaluate(() => {
     const cell = __rtd.cell, TR = cell * 0.48;
