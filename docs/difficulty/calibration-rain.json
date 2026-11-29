@@ -2,9 +2,9 @@
  "game": "rain",
  "n": 1200,
  "from": 1,
- "to": 37,
+ "to": 38,
  "simVersion": 1,
- "generatedOn": "2026-11-28",
+ "generatedOn": "2026-11-29",
  "config": {
   "E1": "A",
   "breatherEasyOk": true,
@@ -2123,6 +2123,60 @@
      "p3": 1,
      "blowout": 0.9033,
      "clutch": 0.0217
+    }
+   }
+  },
+  {
+   "L": 38,
+   "kind": "step",
+   "legacy": false,
+   "pStar": 0.728,
+   "D": 1.1295,
+   "bL": -1.194,
+   "knobs": {
+    "ops": 14,
+    "fall": 7.26,
+    "every": 2.41,
+    "target": 25,
+    "lives": 3,
+    "storm": 0
+   },
+   "profiles": {
+    "weak": {
+     "p": 0.1667,
+     "ci": [
+      0.1467,
+      0.1888
+     ],
+     "acc": 0.9056,
+     "msMedian": 32209,
+     "p3": 0.495,
+     "blowout": 0.0808,
+     "clutch": 0.0433
+    },
+    "median": {
+     "p": 0.7675,
+     "ci": [
+      0.7428,
+      0.7905
+     ],
+     "acc": 0.9391,
+     "msMedian": 62761,
+     "p3": 0.995,
+     "blowout": 0.6317,
+     "clutch": 0.0492
+    },
+    "skilled": {
+     "p": 0.9667,
+     "ci": [
+      0.9549,
+      0.9754
+     ],
+     "acc": 0.966,
+     "msMedian": 61929,
+     "p3": 1,
+     "blowout": 0.9183,
+     "clutch": 0.015
     }
    }
   }
