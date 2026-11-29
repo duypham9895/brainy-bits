@@ -2,9 +2,9 @@
  "game": "mem",
  "n": 1200,
  "from": 1,
- "to": 37,
+ "to": 38,
  "simVersion": 1,
- "generatedOn": "2026-11-28",
+ "generatedOn": "2026-11-29",
  "config": {
   "E1": "A",
   "breatherEasyOk": true,
@@ -2079,6 +2079,59 @@
      "p3": 0.9417,
      "blowout": 0.6558,
      "clutch": 0.1867
+    }
+   }
+  },
+  {
+   "L": 38,
+   "kind": "step",
+   "legacy": false,
+   "pStar": 0.728,
+   "D": 1.1295,
+   "bL": -0.847,
+   "knobs": {
+    "t": 6,
+    "size": 6,
+    "k": 0.3,
+    "disp": 0.1,
+    "show": 2.8
+   },
+   "profiles": {
+    "weak": {
+     "p": 0.5675,
+     "ci": [
+      0.5393,
+      0.5953
+     ],
+     "acc": 0.8719,
+     "msMedian": 19395,
+     "p3": 0.7658,
+     "blowout": 0.34,
+     "clutch": 0.2275
+    },
+    "median": {
+     "p": 0.7,
+     "ci": [
+      0.6735,
+      0.7253
+     ],
+     "acc": 0.9093,
+     "msMedian": 16127,
+     "p3": 0.8925,
+     "blowout": 0.51,
+     "clutch": 0.19
+    },
+    "skilled": {
+     "p": 0.825,
+     "ci": [
+      0.8025,
+      0.8455
+     ],
+     "acc": 0.9462,
+     "msMedian": 14602,
+     "p3": 0.9408,
+     "blowout": 0.6433,
+     "clutch": 0.1817
     }
    }
   }
