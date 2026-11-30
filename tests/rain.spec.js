@@ -225,9 +225,9 @@ test('three misses lose the round with 0 stars and the lives pill reaches 0', as
   await expect(page.locator('#rLives')).toHaveAttribute('aria-label', 'Còn 0 mạng');
 });
 
-test('passing the last level (L38) shows a finished state, records stars, never offers Level 39', async ({ page }) => {
-  await openRain(page, () => { localStorage.setItem('rain_lv', '38'); });
-  await startAt(page, 38);
+test('passing the last level (L39) shows a finished state, records stars, never offers Level 40', async ({ page }) => {
+  await openRain(page, () => { localStorage.setItem('rain_lv', '39'); });
+  await startAt(page, 39);
   // giải nhanh mọi giọt: cài thẳng đáp án vào ô nhập
   for (let i = 0; i < 160; i++) {
     const s = await dbg(page);
@@ -238,15 +238,15 @@ test('passing the last level (L38) shows a finished state, records stars, never 
     await page.keyboard.press('Enter');
   }
   await expect(page.locator('#rresult')).toBeVisible();
-  await expect(page.locator('#rrTitle')).toContainText('Xong cả 38 level');
-  await expect(page.locator('#rrNext')).toHaveText('Chơi lại Level 38');
+  await expect(page.locator('#rrTitle')).toContainText('Xong cả 39 level');
+  await expect(page.locator('#rrNext')).toHaveText('Chơi lại Level 39');
   await expect(page.locator('#rrStars')).toHaveAttribute('aria-label', '3 trên 3 sao');
   const st = await page.evaluate(() => ({ lv: localStorage.getItem('rain_lv'), g: window.BB.gameStats('rain') }));
-  expect(st.lv).toBe('39');
-  expect(st.g.best).toBe(38);
-  expect(st.g.stars['38']).toBe(3);
+  expect(st.lv).toBe('40');
+  expect(st.g.best).toBe(39);
+  expect(st.g.stars['39']).toBe(3);
   await page.click('#rrNext');
-  expect((await dbg(page)).level).toBe(38);
+  expect((await dbg(page)).level).toBe(39);
 });
 
 test('legacy rain_lv seeds BB stats and stays readable; corrupt values are clamped', async ({ page }) => {
@@ -256,8 +256,8 @@ test('legacy rain_lv seeds BB stats and stays readable; corrupt values are clamp
   await expect(page.locator('#rBestTxt')).toHaveText('Đã qua tới Level 5');
   await page.evaluate(() => localStorage.setItem('rain_lv', '99'));
   await page.evaluate(() => window.rainEnter());
-  await expect(page.locator('#rBestTxt')).toHaveText('Đã qua cả 38 level');
-  await expect(page.locator('#rlvgrid .lv')).toHaveCount(38);
+  await expect(page.locator('#rBestTxt')).toHaveText('Đã qua cả 39 level');
+  await expect(page.locator('#rlvgrid .lv')).toHaveCount(39);
 });
 
 test('daily challenge hand-off starts the requested level directly', async ({ page }) => {
