@@ -2,9 +2,9 @@
  "game": "train",
  "n": 1200,
  "from": 1,
- "to": 38,
+ "to": 39,
  "simVersion": 1,
- "generatedOn": "2026-11-29",
+ "generatedOn": "2026-11-30",
  "config": {
   "E1": "A",
   "breatherEasyOk": true,
@@ -76,7 +76,7 @@
    "name": "knobs within hardCap; targets ≥ 44 px & crowding checks (320p, 390p, 667l)",
    "pass": true,
    "fails": [],
-   "note": "cell < disc on 35 levels",
+   "note": "cell < disc on 36 levels",
    "status": "PASS"
   },
   {
@@ -2170,6 +2170,60 @@
      "p3": 0.9675,
      "blowout": 0.2975,
      "clutch": 0.0517
+    }
+   }
+  },
+  {
+   "L": 39,
+   "kind": "step",
+   "legacy": false,
+   "pStar": 0.7254,
+   "D": 1.1447,
+   "bL": -0.859,
+   "knobs": {
+    "stations": 15,
+    "base": 3.13,
+    "speedF": 0.32,
+    "burstP": 0.19,
+    "twoTone": 0,
+    "speedVar": 0.14
+   },
+   "profiles": {
+    "weak": {
+     "p": 0.4875,
+     "ci": [
+      0.4593,
+      0.5158
+     ],
+     "acc": 0.6762,
+     "msMedian": 115267,
+     "p3": 0.7767,
+     "blowout": 0.0275,
+     "clutch": 0.1225
+    },
+    "median": {
+     "p": 0.7025,
+     "ci": [
+      0.676,
+      0.7277
+     ],
+     "acc": 0.8041,
+     "msMedian": 115256,
+     "p3": 0.8983,
+     "blowout": 0.1325,
+     "clutch": 0.0767
+    },
+    "skilled": {
+     "p": 0.835,
+     "ci": [
+      0.8129,
+      0.8549
+     ],
+     "acc": 0.886,
+     "msMedian": 115078,
+     "p3": 0.9642,
+     "blowout": 0.3025,
+     "clutch": 0.0467
     }
    }
   }
