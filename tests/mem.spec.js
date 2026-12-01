@@ -49,21 +49,21 @@ test('MEM-1: targets never fill the grid, at any level', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test('MEM-1: legacy progress kept, level 39 is the end and shows a finished state', async ({ page }) => {
+test('MEM-1: legacy progress kept, level 40 is the end and shows a finished state', async ({ page }) => {
   await open(page, { lv: 99 });                       // corrupted / over-cap legacy value
-  await expect(page.locator('#mlvgrid .lv')).toHaveCount(39);
-  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 39 level');
-  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([39, 39]);
-  await pickLevel(page, 39);
+  await expect(page.locator('#mlvgrid .lv')).toHaveCount(40);
+  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 40 level');
+  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([40, 40]);
+  await pickLevel(page, 40);
   await winRound(page); await winRound(page);
   await expect(page.locator('#mresult')).toBeVisible();
-  await expect(page.locator('#mrTitle')).toContainText('Qua Level 39, level cuối');
+  await expect(page.locator('#mrTitle')).toContainText('Qua Level 40, level cuối');
   await expect(page.locator('#mrDetail')).toContainText('Level cuối, đủ 3 sao.');
   await expect(page.locator('#mrDetail')).not.toContainText('gom đủ');
-  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 39');
+  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 40');
   await page.click('#mrNext');
-  expect(await page.evaluate(() => window.__mem.level)).toBe(39);
-  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([39, 39]);
+  expect(await page.evaluate(() => window.__mem.level)).toBe(40);
+  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([40, 40]);
 });
 
 test('MEM-3: level ends as soon as the result is decided', async ({ page }) => {
