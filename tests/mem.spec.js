@@ -1,6 +1,7 @@
 // Ô Sáng Ghi Nhớ: regression tests for MEM-1..MEM-4, the missed-list items and the reward layer.
 // Uses Playwright's fake clock so the multi-second "show" phases run instantly.
 import { test, expect, pickLevel as pickTile } from './fixtures.js';
+import { phase, advanceMs, untilPhase, winRound, loseRound } from './mem-helpers.js';
 
 async function open(page, { lv } = {}) {
   await page.clock.install();
@@ -10,29 +11,6 @@ async function open(page, { lv } = {}) {
   await page.reload();
   await page.click('#openMem');
   await expect(page.locator('#mmenu')).toBeVisible();
-}
-const phase = page => page.evaluate(() => window.__mem.phase);
-async function untilPhase(page, want) {
-  for (let i = 0; i < 200; i++) {
-    if ((await phase(page)) === want) return;
-    await page.clock.runFor(100);
-  }
-  throw new Error(`phase never became ${want}, is ${await phase(page)}`);
-}
-async function winRound(page) {
-  await untilPhase(page, 'input');
-  const ts = await page.evaluate(() => window.__mem.targets);
-  for (const i of ts) await page.locator(`#mGrid .mtile >> nth=${i}`).click();
-  await page.clock.runFor(1100);
-}
-async function loseRound(page) {
-  await untilPhase(page, 'input');
-  const ts = await page.evaluate(() => window.__mem.targets);
-  const n = await page.locator('#mGrid .mtile').count();
-  let wrong = 0; while (ts.includes(wrong)) wrong++;
-  expect(wrong).toBeLessThan(n);
-  await page.locator(`#mGrid .mtile >> nth=${wrong}`).click();
-  await page.clock.runFor(1700);
 }
 async function pickLevel(page, L) {
   await pickTile(page, '#mlvgrid', L);
@@ -49,21 +27,21 @@ test('MEM-1: targets never fill the grid, at any level', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test('MEM-1: legacy progress kept, level 39 is the end and shows a finished state', async ({ page }) => {
+test('MEM-1: legacy progress kept, level 40 is the end and shows a finished state', async ({ page }) => {
   await open(page, { lv: 99 });                       // corrupted / over-cap legacy value
-  await expect(page.locator('#mlvgrid .lv')).toHaveCount(39);
-  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 39 level');
-  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([39, 39]);
-  await pickLevel(page, 39);
+  await expect(page.locator('#mlvgrid .lv')).toHaveCount(40);
+  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 40 level');
+  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([40, 40]);
+  await pickLevel(page, 40);
   await winRound(page); await winRound(page);
   await expect(page.locator('#mresult')).toBeVisible();
-  await expect(page.locator('#mrTitle')).toContainText('Qua Level 39, level cuối');
+  await expect(page.locator('#mrTitle')).toContainText('Qua Level 40, level cuối');
   await expect(page.locator('#mrDetail')).toContainText('Level cuối, đủ 3 sao.');
   await expect(page.locator('#mrDetail')).not.toContainText('gom đủ');
-  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 39');
+  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 40');
   await page.click('#mrNext');
-  expect(await page.evaluate(() => window.__mem.level)).toBe(39);
-  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([39, 39]);
+  expect(await page.evaluate(() => window.__mem.level)).toBe(40);
+  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best])).toEqual([40, 40]);
 });
 
 test('MEM-3: level ends as soon as the result is decided', async ({ page }) => {
@@ -235,7 +213,7 @@ test('neon-12: Back mid-round pauses Mem and keeps the round; resume continues i
   await expect(page.locator('#mGrid')).toHaveCSS('visibility', 'visible');
   await expect(page.locator('#mGrid .mtile.ok')).toHaveCount(1);
   for (const i of ts.slice(1)) await page.locator('#mGrid .mtile').nth(i).click();
-  await page.clock.runFor(1100);
+  await advanceMs(page, 1100);
   await expect(page.locator('#mresult')).toBeVisible();
   await expect(page.locator('#mrBig')).toHaveText('2/2');
 });

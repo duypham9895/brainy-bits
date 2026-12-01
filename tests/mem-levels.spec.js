@@ -2,6 +2,7 @@
 // index.html gets those two script tags from the integrator; until then this file adds them to the
 // served page (before core.js) so the test runs against the integrated game either way.
 import { test, expect, pickLevel as pickTile } from './fixtures.js';
+import { phase, untilPhase, winRound } from './mem-helpers.js';
 
 async function withEngine(page) {
   await page.route(url => url.pathname === '/' || url.pathname === '/index.html', async route => {
@@ -25,35 +26,21 @@ async function open(page, seed = {}) {
   await page.click('#openMem');
   await expect(page.locator('#mmenu')).toBeVisible();
 }
-const phase = page => page.evaluate(() => window.__mem.phase);
-async function untilPhase(page, want) {
-  for (let i = 0; i < 300; i++) {
-    if ((await phase(page)) === want) return;
-    await page.clock.runFor(100);
-  }
-  throw new Error(`phase never became ${want}, is ${await phase(page)}`);
-}
-async function winRound(page) {
-  await untilPhase(page, 'input');
-  const ts = await page.evaluate(() => window.__mem.targets);
-  for (const i of ts) await page.locator('#mGrid .mtile').nth(i).click();
-  await page.clock.runFor(1100);
-}
 async function pickLevel(page, L) {
   await pickTile(page, '#mlvgrid', L);
   await page.click('#mStart');
 }
 
-test('engine wired: game plays table v2 from BBD, LV_MAX = 39, in-page fallback = table v1 (legacyLevels)', async ({ page }) => {
+test('engine wired: game plays table v2 from BBD, LV_MAX = 40, in-page fallback = table v1 (legacyLevels)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => {
     const m = window.__mem, now = [], v1 = [];
-    for (let L = 1; L <= 39; L++) { const b = BBD.level('mem', L); now.push([m.spec(L), { t: b.t, size: b.size, show: b.show, disp: b.disp }]); }
+    for (let L = 1; L <= 40; L++) { const b = BBD.level('mem', L); now.push([m.spec(L), { t: b.t, size: b.size, show: b.show, disp: b.disp }]); }
     for (let L = 1; L <= 13; L++) { const o = BBD.spec('mem').legacy[L - 1]; v1.push([m.legacySpec(L), { t: o.t, size: o.size, show: o.show, disp: o.disp }]); }
     return { uses: m.usesBBD, max: m.LV_MAX, bbMax: BB.LV_MAX.mem, bbd: BBD.maxLevel('mem'), ver: BBD.version('mem'), now, v1 };
   });
   expect(r.uses).toBe(true);
-  expect([r.max, r.bbMax, r.bbd, r.ver]).toEqual([39, 39, 39, 2]);
+  expect([r.max, r.bbMax, r.bbd, r.ver]).toEqual([40, 40, 40, 2]);
   for (const [game, bbd] of r.now) expect(game).toEqual(bbd);
   for (const [fallback, v1] of r.v1) expect(fallback).toEqual(v1);
 });
@@ -66,20 +53,21 @@ test('menu copy states a rule that holds for table v2 (no "mỗi level thêm 1 �
   await expect(page.locator('#mLvTxt')).toHaveText('Lưới 4×4 · 3 ô sáng · nhìn 1,9 giây');
 });
 
-test('level grid shows 39 levels; L39 (step) is startable and plays with its BBD parameters', async ({ page }) => {
-  await open(page, { mem_lv: '39' });
-  await expect(page.locator('#mlvgrid .lv')).toHaveCount(39);
-  await pickTile(page, '#mlvgrid', 39);
-  await expect(page.locator('#mlvgrid .lv').nth(38)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#mlvgrid .lv').nth(38)).toHaveAttribute('aria-label', 'Level 39, 6 ô');
-  await expect(page.locator('#mLvTxt')).toHaveText('Lưới 6×6 · 6 ô sáng · nhìn 2,8 giây');
-  await expect(page.locator('#mStart')).toHaveText('Chơi Level 39 · 6 ô');
+test('level grid shows 40 levels; L40 (peak) is startable and plays with its BBD parameters', async ({ page }) => {
+  await open(page, { mem_lv: '40' });
+  await expect(page.locator('#mlvgrid .lv')).toHaveCount(40);
+  await pickTile(page, '#mlvgrid', 40);
+  await expect(page.locator('#mlvgrid .lv').nth(39)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#mlvgrid .lv').nth(39).locator('.peaktag')).toHaveText('thử thách');
+  await expect(page.locator('#mlvgrid .lv').nth(39)).toHaveAttribute('aria-label', 'Level 40, 7 ô, màn thử thách');
+  await expect(page.locator('#mLvTxt')).toHaveText('Lưới 6×6 · 7 ô sáng · nhìn 3,1 giây');
+  await expect(page.locator('#mStart')).toHaveText('Chơi Level 40 · thử thách');
   await page.click('#mStart');
   await untilPhase(page, 'input');
-  await expect(page.locator('#mLevel')).toContainText('Level 39');
+  await expect(page.locator('#mLevel')).toContainText('Level 40');
   const s = await page.evaluate(() => ({ level: window.__mem.level, n: document.querySelectorAll('#mGrid .mtile').length,
     lit: window.__mem.targets.length, w: document.querySelector('#mGrid .mtile').getBoundingClientRect().width }));
-  expect(s).toMatchObject({ level: 39, n: 36, lit: 6 });
+  expect(s).toMatchObject({ level: 40, n: 36, lit: 7 });
   expect(s.w).toBeGreaterThanOrEqual(44);
 });
 
@@ -99,7 +87,7 @@ test('v1 progress survives the v2 table: mem_lv = 14 + old stars → 13 levels p
 
 test('corrupt bb_stats and a junk version marker do not break the menu', async ({ page }) => {
   await open(page, { mem_lv: '4', bb_stats: '{bad', bb_tablev_mem: 'zz' });
-  await expect(page.locator('#mlvgrid .lv')).toHaveCount(39);
+  await expect(page.locator('#mlvgrid .lv')).toHaveCount(40);
   await expect(page.locator('#mlvgrid .lv.done')).toHaveCount(3);
   expect(await page.evaluate(() => localStorage.getItem('bb_tablev_mem'))).toBe('2');
 });
@@ -117,7 +105,8 @@ test('next-level flow: pass L13 → L14 → result names what changes next', asy
   expect(await page.evaluate(() => localStorage.getItem('mem_lv'))).toBe('15');
 });
 
-test('finished state after L39: L30 → L31 → L32 → L33 → L34 → L35 → L36 → L37 → L38 → L39, L39 records stars and shows "Đã qua hết 39 level"', async ({ page }) => {
+test('finished state after L40: L30 → L31 → L32 → L33 → L34 → L35 → L36 → L37 → L38 → L39 → L40, L40 records stars and shows "Đã qua hết 40 level"', async ({ page }) => {
+  test.slow();
   await open(page, { mem_lv: '30' });
   await pickLevel(page, 30);
   await winRound(page); await winRound(page);
@@ -166,9 +155,16 @@ test('finished state after L39: L30 → L31 → L32 → L33 → L34 → L35 → 
   await expect(page.locator('#mrNext')).toHaveText('Level 39 →');
   await page.click('#mrNext');
   await winRound(page); await winRound(page);
-  await expect(page.locator('#mrTitle')).toContainText('Qua Level 39, level cuối');
-  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 39');
+  await expect(page.locator('#mrTitle')).toHaveText('Qua Level 39! 🎉');
+  await expect(page.locator('#mrDetail')).toContainText('Level 40 có 7 ô sáng.');
+  await expect(page.locator('#mrNext')).toHaveText('Level 40 · thử thách →');
+  await expect(page.locator('#mresult .bb-cue')).toContainText('Level 40 là màn thử thách.');
+  await expect(page.locator('#mresult .bb-cue')).not.toContainText('Level 41');
+  await page.click('#mrNext');
+  await winRound(page); await winRound(page);
+  await expect(page.locator('#mrTitle')).toContainText('Qua Level 40, level cuối');
+  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 40');
   await page.click('#mrMenu');
-  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 39 level');
-  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best, localStorage.getItem('mem_lv'), BB.gameStats('mem').stars[39]])).toEqual([39, 39, '40', 3]);
+  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 40 level');
+  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best, localStorage.getItem('mem_lv'), BB.gameStats('mem').stars[40]])).toEqual([40, 40, '41', 3]);
 });

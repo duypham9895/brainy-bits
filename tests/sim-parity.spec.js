@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { test, expect, pickLevel } from './fixtures.js';
 import { feedAll, skipCooldown, tapFish } from './koi-helpers.js';
+import { winRound, loseRound } from './mem-helpers.js';
 import { loadBBD, ROOT } from '../scripts/sim/load-bbd.mjs';
 import { rngFor } from '../scripts/sim/human.mjs';
 import * as memAd from '../scripts/sim/adapters/mem.mjs';
@@ -62,41 +63,21 @@ test('G7 parity mem: 3 seeds at L1/L15/L30 pickTargets + pass/clutch/fail match 
     }
   }
 
-  const untilInput = async () => {
-    for (let i = 0; i < 200; i++) {
-      if ((await page.evaluate(() => window.__mem.phase)) === 'input') return;
-      await page.clock.runFor(100);
-    }
-    throw new Error('mem never reached input phase');
-  };
-  const playRound = async win => {
-    await untilInput();
-    const ts = await page.evaluate(() => window.__mem.targets);
-    if (win) {
-      for (const idx of ts) await page.locator('#mGrid .mtile').nth(idx).click();
-      await page.clock.runFor(1100);
-    } else {
-      let bad = 0; while (ts.includes(bad)) bad++;
-      await page.locator('#mGrid .mtile').nth(bad).click();
-      await page.clock.runFor(1700);
-    }
-  };
-
   // L1 2-1 clutch win (round 3 = pass), L15 2-0 sweep (round 2 = pass), L1 0-2 fail.
   await pickLevel(page, '#mlvgrid', 1); await page.click('#mStart');
-  await playRound(false); await playRound(true); await playRound(true);
+  await loseRound(page); await winRound(page); await winRound(page);
   await expect(page.locator('#mresult')).toBeVisible();
   await expect(page.locator('#mrBig')).toHaveText('2/3');
   await page.click('#mrMenu');
 
   await pickLevel(page, '#mlvgrid', 15); await page.click('#mStart');
-  await playRound(true); await playRound(true);
+  await winRound(page); await winRound(page);
   await expect(page.locator('#mrBig')).toHaveText('2/2');
   expect(await page.evaluate(() => window.__mem.starsFor())).toBe(3);
   await page.click('#mrMenu');
 
   await pickLevel(page, '#mlvgrid', 1); await page.click('#mStart');
-  await playRound(false); await playRound(false);
+  await loseRound(page); await loseRound(page);
   await expect(page.locator('#mrBig')).toHaveText('0/2');
   expect(await page.evaluate(() => window.__mem.starsFor())).toBe(0);
 });

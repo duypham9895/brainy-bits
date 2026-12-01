@@ -37,9 +37,10 @@ test('RAIN-1: rotating to landscape mid-round pauses the game', async ({ page })
   expect((await dbg(page)).state).toBe('paused');
 });
 
+// L1 (add(10)) only spawns answers in [2..10]. Keep every synthetic answer AND every typed prefix/concatenation disjoint from [2..10] (e.g. 0, 1, 11, 12, 110, 112).
 test('RAIN-2: a typed answer pops even when a longer answer shares its first digit', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
+  await startAt(page, 1);
   await page.evaluate(() => { window.__rainTest.spawnDrop(1, 0.2); window.__rainTest.spawnDrop(12, 0.1); });
   await page.keyboard.press('1');
   await page.waitForTimeout(900);
@@ -51,7 +52,7 @@ test('RAIN-2: a typed answer pops even when a longer answer shares its first dig
 
 test('RAIN-2: typing "1" then "2" quickly pops 12, not 1', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
+  await startAt(page, 1);
   await page.evaluate(() => { window.__rainTest.spawnDrop(1, 0.2); window.__rainTest.spawnDrop(12, 0.1); });
   await page.keyboard.press('1');
   await page.keyboard.press('2');
@@ -63,10 +64,11 @@ test('RAIN-2: typing "1" then "2" quickly pops 12, not 1', async ({ page }) => {
 test('RAIN-2: a digit that matches nothing clears the input instead of piling up', async ({ page }) => {
   await openRain(page);
   await startAt(page, 1);
-  await page.evaluate(() => window.__rainTest.spawnDrop(7, 0.2));
-  await page.keyboard.press('9');
+  await page.evaluate(() => window.__rainTest.spawnDrop(11, 0.2));
+  await page.keyboard.press('0');
   expect((await dbg(page)).input).toBe('');
-  await page.keyboard.press('7');
+  await page.keyboard.press('1');
+  await page.keyboard.press('1');
   expect((await dbg(page)).solved).toBe(1);
 });
 
@@ -141,15 +143,16 @@ test('missed: rising water does not change how long a drop has left', async ({ p
 
 test('review #1: a pending answer still pops when the next digit starts a new answer', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
-  await page.evaluate(() => { for (const a of [1, 12, 5]) window.__rainTest.spawnDrop(a, 0.2); });
+  await startAt(page, 1);
+  await page.evaluate(() => { for (const a of [11, 112, 0]) window.__rainTest.spawnDrop(a, 0.2); });
   await page.keyboard.press('1');
-  await page.keyboard.press('5');
+  await page.keyboard.press('1');
+  await page.keyboard.press('0');
   const s = await dbg(page);
   expect(s.solved).toBe(2);
   expect(s.combo).toBe(2);
-  expect(s.drops.some(d => d.ans === 1 || d.ans === 5)).toBe(false);
-  expect(s.drops.some(d => d.ans === 12)).toBe(true);
+  expect(s.drops.some(d => d.ans === 11 || d.ans === 0)).toBe(false);
+  expect(s.drops.some(d => d.ans === 112)).toBe(true);
 });
 
 test('review #3: Enter on a focused number key types that digit, not submit', async ({ page }) => {
@@ -225,9 +228,9 @@ test('three misses lose the round with 0 stars and the lives pill reaches 0', as
   await expect(page.locator('#rLives')).toHaveAttribute('aria-label', 'Còn 0 mạng');
 });
 
-test('passing the last level (L39) shows a finished state, records stars, never offers Level 40', async ({ page }) => {
-  await openRain(page, () => { localStorage.setItem('rain_lv', '39'); });
-  await startAt(page, 39);
+test('passing the last level (L40) shows a finished state, records stars, never offers Level 41', async ({ page }) => {
+  await openRain(page, () => { localStorage.setItem('rain_lv', '40'); });
+  await startAt(page, 40);
   // giải nhanh mọi giọt: cài thẳng đáp án vào ô nhập
   for (let i = 0; i < 160; i++) {
     const s = await dbg(page);
@@ -238,15 +241,15 @@ test('passing the last level (L39) shows a finished state, records stars, never 
     await page.keyboard.press('Enter');
   }
   await expect(page.locator('#rresult')).toBeVisible();
-  await expect(page.locator('#rrTitle')).toContainText('Xong cả 39 level');
-  await expect(page.locator('#rrNext')).toHaveText('Chơi lại Level 39');
+  await expect(page.locator('#rrTitle')).toContainText('Xong cả 40 level');
+  await expect(page.locator('#rrNext')).toHaveText('Chơi lại Level 40');
   await expect(page.locator('#rrStars')).toHaveAttribute('aria-label', '3 trên 3 sao');
   const st = await page.evaluate(() => ({ lv: localStorage.getItem('rain_lv'), g: window.BB.gameStats('rain') }));
-  expect(st.lv).toBe('40');
-  expect(st.g.best).toBe(39);
-  expect(st.g.stars['39']).toBe(3);
+  expect(st.lv).toBe('41');
+  expect(st.g.best).toBe(40);
+  expect(st.g.stars['40']).toBe(3);
   await page.click('#rrNext');
-  expect((await dbg(page)).level).toBe(39);
+  expect((await dbg(page)).level).toBe(40);
 });
 
 test('legacy rain_lv seeds BB stats and stays readable; corrupt values are clamped', async ({ page }) => {
@@ -256,8 +259,8 @@ test('legacy rain_lv seeds BB stats and stays readable; corrupt values are clamp
   await expect(page.locator('#rBestTxt')).toHaveText('Đã qua tới Level 5');
   await page.evaluate(() => localStorage.setItem('rain_lv', '99'));
   await page.evaluate(() => window.rainEnter());
-  await expect(page.locator('#rBestTxt')).toHaveText('Đã qua cả 39 level');
-  await expect(page.locator('#rlvgrid .lv')).toHaveCount(39);
+  await expect(page.locator('#rBestTxt')).toHaveText('Đã qua cả 40 level');
+  await expect(page.locator('#rlvgrid .lv')).toHaveCount(40);
 });
 
 test('daily challenge hand-off starts the requested level directly', async ({ page }) => {
@@ -523,8 +526,8 @@ test('QA: a drop close to the water survives a sharp shrink and the resume after
 
 test('physical keyboard: Digit0-9 code fallback handles macOS Vietnamese layout and ignores Shift+Digit', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
-  await page.evaluate(() => { window.__rainTest.spawnDrop(12, 0.2); window.__rainTest.spawnDrop(10, 0.2); });
+  await startAt(page, 1);
+  await page.evaluate(() => { window.__rainTest.spawnDrop(12, 0.2); window.__rainTest.spawnDrop(110, 0.2); });
   const key = (k, code, extra = {}) => page.evaluate(([key, code, extra]) => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true, ...extra }));
   }, [k, code, extra]);
@@ -536,10 +539,11 @@ test('physical keyboard: Digit0-9 code fallback handles macOS Vietnamese layout 
   await key('!', 'Digit1', { shiftKey: true });
   expect((await dbg(page)).input).toBe('');
   await key('ă', 'Digit1');
+  await key('ă', 'Digit1');
   await key('đ', 'Digit0');
   s = await dbg(page);
   expect(s.solved).toBe(2);
-  expect(s.drops.some(d => d.ans === 10)).toBe(false);
+  expect(s.drops.some(d => d.ans === 110)).toBe(false);
 });
 
 test('physical keyboard: starting via focused #rStart blurs button so Enter immediately submits pending AUTO_WAIT answer', async ({ page }) => {
@@ -560,7 +564,7 @@ test('physical keyboard: starting via focused #rStart blurs button so Enter imme
 
 test('physical keyboard: IME-safe Enter guard ignores isComposing and Safari keyCode 229', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
+  await startAt(page, 1);
   await page.evaluate(() => { window.__rainTest.spawnDrop(1, 0.2); window.__rainTest.spawnDrop(12, 0.1); });
   await page.keyboard.press('1');
   await page.evaluate(() => {
@@ -588,8 +592,8 @@ test('desktop: #rPadToggle hides virtual pad mid-round without pausing, expands 
   expect((await dbg(page)).state).toBe('play');
   const hAfter = await page.evaluate(() => document.getElementById('rcv').getBoundingClientRect().height);
   expect(hAfter).toBeGreaterThan(hBefore + 150);
-  await page.evaluate(() => window.__rainTest.spawnDrop(42, 0.2));
-  await page.keyboard.press('4');
+  await page.evaluate(() => window.__rainTest.spawnDrop(12, 0.2));
+  await page.keyboard.press('1');
   await page.keyboard.press('2');
   expect((await dbg(page)).solved).toBe(1);
   await page.reload();

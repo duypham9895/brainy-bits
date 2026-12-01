@@ -58,18 +58,18 @@ test('RTD-03: no two switches closer than 2 cells', async ({ page }) => {
   for (const d of dists) expect(d).toBeGreaterThanOrEqual(2);
 });
 
-test('RTD-04 / OPS-6: passing Level 39 shows a finished state, never Level 40', async ({ page }) => {
+test('RTD-04 / OPS-6: passing Level 40 shows a finished state, never Level 41', async ({ page }) => {
   await openTrain(page);
   await page.click('#startBtn');
-  await page.evaluate(() => __rtd.endWith(39, 20, 20));
+  await page.evaluate(() => __rtd.endWith(40, 20, 20));
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('#rNext')).toHaveText('Chọn level khác');
-  await expect(page.locator('#rTitle')).toContainText('Xong cả 39 level');
+  await expect(page.locator('#rTitle')).toContainText('Xong cả 40 level');
   await page.click('#rNext');
   await expect(page.locator('#menu')).toBeVisible();
   const best = await page.evaluate(() => [trainBest(), BB.gameStats('train').best, +localStorage.getItem('rtd_best3')]);
-  expect(best).toEqual([39, 39, 39]);
-  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 39 · 15 ga');
+  expect(best).toEqual([40, 40, 40]);
+  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 40 · thử thách');
 });
 
 test('RTD-09 + C: stars follow the rule, animate in, persist and show on the level tile', async ({ page }) => {
@@ -89,10 +89,10 @@ test('RTD-09 + C: stars follow the rule, animate in, persist and show on the lev
   await expect(page.locator('#lvgrid .lv').nth(0)).not.toHaveClass(/done/);
 });
 
-test('legacy rtd_best3 is kept and capped at LV_MAX (39)', async ({ page }) => {
-  await openTrain(page, () => { try { localStorage.setItem('rtd_best3', '40'); } catch (e) {} });
-  expect(await page.evaluate(() => trainBest())).toBe(39);
-  await expect(page.locator('#bestTxt')).toHaveText('Đã qua cả 39 level');
+test('legacy rtd_best3 is kept and capped at LV_MAX (40)', async ({ page }) => {
+  await openTrain(page, () => { try { localStorage.setItem('rtd_best3', '41'); } catch (e) {} });
+  expect(await page.evaluate(() => trainBest())).toBe(40);
+  await expect(page.locator('#bestTxt')).toHaveText('Đã qua cả 40 level');
 });
 
 test('OPS-10 / SHELL-08 + perf: leaving mid-round keeps the round and stops the loop', async ({ page }) => {
