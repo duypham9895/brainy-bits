@@ -1,6 +1,7 @@
 // Ô Sáng Ghi Nhớ: regression tests for MEM-1..MEM-4, the missed-list items and the reward layer.
 // Uses Playwright's fake clock so the multi-second "show" phases run instantly.
 import { test, expect, pickLevel as pickTile } from './fixtures.js';
+import { phase, untilPhase, winRound, loseRound } from './mem-helpers.js';
 
 async function open(page, { lv } = {}) {
   await page.clock.install();
@@ -10,29 +11,6 @@ async function open(page, { lv } = {}) {
   await page.reload();
   await page.click('#openMem');
   await expect(page.locator('#mmenu')).toBeVisible();
-}
-const phase = page => page.evaluate(() => window.__mem.phase);
-async function untilPhase(page, want) {
-  for (let i = 0; i < 200; i++) {
-    if ((await phase(page)) === want) return;
-    await page.clock.runFor(100);
-  }
-  throw new Error(`phase never became ${want}, is ${await phase(page)}`);
-}
-async function winRound(page) {
-  await untilPhase(page, 'input');
-  const ts = await page.evaluate(() => window.__mem.targets);
-  for (const i of ts) await page.locator(`#mGrid .mtile >> nth=${i}`).click();
-  await page.clock.runFor(1100);
-}
-async function loseRound(page) {
-  await untilPhase(page, 'input');
-  const ts = await page.evaluate(() => window.__mem.targets);
-  const n = await page.locator('#mGrid .mtile').count();
-  let wrong = 0; while (ts.includes(wrong)) wrong++;
-  expect(wrong).toBeLessThan(n);
-  await page.locator(`#mGrid .mtile >> nth=${wrong}`).click();
-  await page.clock.runFor(1700);
 }
 async function pickLevel(page, L) {
   await pickTile(page, '#mlvgrid', L);

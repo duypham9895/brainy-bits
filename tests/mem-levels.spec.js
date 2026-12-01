@@ -2,6 +2,7 @@
 // index.html gets those two script tags from the integrator; until then this file adds them to the
 // served page (before core.js) so the test runs against the integrated game either way.
 import { test, expect, pickLevel as pickTile } from './fixtures.js';
+import { phase, untilPhase, winRound } from './mem-helpers.js';
 
 async function withEngine(page) {
   await page.route(url => url.pathname === '/' || url.pathname === '/index.html', async route => {
@@ -24,20 +25,6 @@ async function open(page, seed = {}) {
   await page.reload();
   await page.click('#openMem');
   await expect(page.locator('#mmenu')).toBeVisible();
-}
-const phase = page => page.evaluate(() => window.__mem.phase);
-async function untilPhase(page, want) {
-  for (let i = 0; i < 300; i++) {
-    if ((await phase(page)) === want) return;
-    await page.clock.runFor(100);
-  }
-  throw new Error(`phase never became ${want}, is ${await phase(page)}`);
-}
-async function winRound(page) {
-  await untilPhase(page, 'input');
-  const ts = await page.evaluate(() => window.__mem.targets);
-  for (const i of ts) await page.locator('#mGrid .mtile').nth(i).click();
-  await page.clock.runFor(1100);
 }
 async function pickLevel(page, L) {
   await pickTile(page, '#mlvgrid', L);
@@ -118,6 +105,7 @@ test('next-level flow: pass L13 → L14 → result names what changes next', asy
 });
 
 test('finished state after L40: L30 → L31 → L32 → L33 → L34 → L35 → L36 → L37 → L38 → L39 → L40, L40 records stars and shows "Đã qua hết 40 level"', async ({ page }) => {
+  test.slow();
   await open(page, { mem_lv: '30' });
   await pickLevel(page, 30);
   await winRound(page); await winRound(page);

@@ -37,9 +37,10 @@ test('RAIN-1: rotating to landscape mid-round pauses the game', async ({ page })
   expect((await dbg(page)).state).toBe('paused');
 });
 
+// L1 (add(10)) only spawns answers in [2..10], so synthetic answers 0, 1, 12, 20 can never collide with a natural drop.
 test('RAIN-2: a typed answer pops even when a longer answer shares its first digit', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
+  await startAt(page, 1);
   await page.evaluate(() => { window.__rainTest.spawnDrop(1, 0.2); window.__rainTest.spawnDrop(12, 0.1); });
   await page.keyboard.press('1');
   await page.waitForTimeout(900);
@@ -51,7 +52,7 @@ test('RAIN-2: a typed answer pops even when a longer answer shares its first dig
 
 test('RAIN-2: typing "1" then "2" quickly pops 12, not 1', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
+  await startAt(page, 1);
   await page.evaluate(() => { window.__rainTest.spawnDrop(1, 0.2); window.__rainTest.spawnDrop(12, 0.1); });
   await page.keyboard.press('1');
   await page.keyboard.press('2');
@@ -141,14 +142,14 @@ test('missed: rising water does not change how long a drop has left', async ({ p
 
 test('review #1: a pending answer still pops when the next digit starts a new answer', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
-  await page.evaluate(() => { for (const a of [1, 12, 5]) window.__rainTest.spawnDrop(a, 0.2); });
+  await startAt(page, 1);
+  await page.evaluate(() => { for (const a of [1, 12, 0]) window.__rainTest.spawnDrop(a, 0.2); });
   await page.keyboard.press('1');
-  await page.keyboard.press('5');
+  await page.keyboard.press('0');
   const s = await dbg(page);
   expect(s.solved).toBe(2);
   expect(s.combo).toBe(2);
-  expect(s.drops.some(d => d.ans === 1 || d.ans === 5)).toBe(false);
+  expect(s.drops.some(d => d.ans === 1 || d.ans === 0)).toBe(false);
   expect(s.drops.some(d => d.ans === 12)).toBe(true);
 });
 
@@ -523,8 +524,8 @@ test('QA: a drop close to the water survives a sharp shrink and the resume after
 
 test('physical keyboard: Digit0-9 code fallback handles macOS Vietnamese layout and ignores Shift+Digit', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
-  await page.evaluate(() => { window.__rainTest.spawnDrop(12, 0.2); window.__rainTest.spawnDrop(10, 0.2); });
+  await startAt(page, 1);
+  await page.evaluate(() => { window.__rainTest.spawnDrop(12, 0.2); window.__rainTest.spawnDrop(20, 0.2); });
   const key = (k, code, extra = {}) => page.evaluate(([key, code, extra]) => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key, code, bubbles: true, cancelable: true, ...extra }));
   }, [k, code, extra]);
@@ -535,11 +536,11 @@ test('physical keyboard: Digit0-9 code fallback handles macOS Vietnamese layout 
   expect(s.drops.some(d => d.ans === 12)).toBe(false);
   await key('!', 'Digit1', { shiftKey: true });
   expect((await dbg(page)).input).toBe('');
-  await key('ă', 'Digit1');
+  await key('â', 'Digit2');
   await key('đ', 'Digit0');
   s = await dbg(page);
   expect(s.solved).toBe(2);
-  expect(s.drops.some(d => d.ans === 10)).toBe(false);
+  expect(s.drops.some(d => d.ans === 20)).toBe(false);
 });
 
 test('physical keyboard: starting via focused #rStart blurs button so Enter immediately submits pending AUTO_WAIT answer', async ({ page }) => {
@@ -560,7 +561,7 @@ test('physical keyboard: starting via focused #rStart blurs button so Enter imme
 
 test('physical keyboard: IME-safe Enter guard ignores isComposing and Safari keyCode 229', async ({ page }) => {
   await openRain(page);
-  await startAt(page, 2);
+  await startAt(page, 1);
   await page.evaluate(() => { window.__rainTest.spawnDrop(1, 0.2); window.__rainTest.spawnDrop(12, 0.1); });
   await page.keyboard.press('1');
   await page.evaluate(() => {
