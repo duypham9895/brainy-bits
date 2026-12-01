@@ -1,18 +1,19 @@
 // One shared way to drive Ô Sáng Ghi Nhớ (js/mem.js) in Playwright tests (2026-12-01).
 // Root cause of the 30s timeout flake in mem-levels.spec.js ("finished state after L40"):
-// two duplicated copies of untilPhase/winRound (mem.spec.js and mem-levels.spec.js) used
-// page.clock.runFor(100) / runFor(1100), pumping 60 fps requestAnimationFrame frames across
-// js/mem.js and stacked BB.celebrate() confetti loops (~6,600 rAF frames across 11 levels).
-// Fix: read the game's own phase and window.__mem.spec(level) timing once per phase and advance
-// in batched page.clock.fastForward(49) hops (strictly under js/mem.js tick()'s 50 ms dt clamp)
-// so every real game timer and rAF callback executes with ~3x fewer renders and minimal IPC.
+// four duplicated copies of phase/round driving helpers (mem.spec.js, mem-levels.spec.js,
+// sim-parity.spec.js, engagement-mechanics.spec.js) used page.clock.runFor(100) / runFor(1100),
+// pumping 60 fps requestAnimationFrame frames across js/mem.js and stacked BB.celebrate() confetti
+// loops (~6,600 rAF frames across an 11-level chain).
+// Fix: unify all four specs on this helper, read the game's own phase and window.__mem.spec(level)
+// timing, and advance via page.clock.fastForward(49) hops (strictly under js/mem.js tick()'s
+// 50 ms dt clamp) so every real game timer and rAF callback executes with ~3x fewer renders.
 import { expect } from './fixtures.js';
 
 const TICK_MS = 49;   // < 50 ms cap in js/mem.js tick() (`Math.min(0.05, ...)`)
 
 export const phase = page => page.evaluate(() => window.__mem.phase);
 
-async function advanceMs(page, ms) {
+export async function advanceMs(page, ms) {
   const steps = Math.ceil(ms / TICK_MS);
   for (let i = 0; i < steps; i++) await page.clock.fastForward(TICK_MS);
 }
@@ -27,11 +28,8 @@ export async function untilPhase(page, want) {
     });
     if (info.phase === want) return;
     if (want === 'input') {
-      if (info.phase === 'wait') { await advanceMs(page, 850); continue; }
+      if (info.phase === 'wait') { await advanceMs(page, 600); continue; }
       if (info.phase === 'show') { await advanceMs(page, info.showMs + 50); continue; }
-    } else if (want === 'show' && info.phase === 'wait') {
-      await advanceMs(page, 850);
-      continue;
     }
     await page.clock.fastForward(TICK_MS);
   }

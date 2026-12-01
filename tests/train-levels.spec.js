@@ -83,6 +83,7 @@ test('level 40 (peak) can be picked and started, with its table parameters', asy
   const errors = await openTrain(page);
   await pickLevel(page, '#lvgrid', 40);
   await expect(page.locator('#lvgrid .lv').nth(39)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lvgrid .lv').nth(39).locator('.peaktag')).toHaveText('thử thách');
   await expect(page.locator('#startBtn')).toHaveText('Chơi Level 40 · thử thách');
   await expect(page.locator('#hLevel')).toHaveText('Level 40 · 15 ga');
   await page.click('#startBtn');

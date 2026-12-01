@@ -53,6 +53,7 @@ test('grid shows 40 levels; hub and daily agree on 40', async ({ page }) => {
   await expect(page.locator('#rlvgrid .lv').nth(38)).toContainText('25 phép');
   await expect(page.locator('#rlvgrid .lv').nth(38)).toHaveAttribute('aria-label', 'Level 39, 25 phép');
   await expect(page.locator('#rlvgrid .lv').nth(39)).toContainText('25 phép');
+  await expect(page.locator('#rlvgrid .lv').nth(39).locator('.peaktag')).toHaveText('thử thách');
   await expect(page.locator('#rlvgrid .lv').nth(39)).toHaveAttribute('aria-label', 'Level 40, 25 phép, màn thử thách');
   expect(errors).toEqual([]);
 });

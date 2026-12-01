@@ -58,6 +58,7 @@ test('level grid shows 40 levels; L40 (peak) is startable and plays with its BBD
   await expect(page.locator('#mlvgrid .lv')).toHaveCount(40);
   await pickTile(page, '#mlvgrid', 40);
   await expect(page.locator('#mlvgrid .lv').nth(39)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#mlvgrid .lv').nth(39).locator('.peaktag')).toHaveText('thử thách');
   await expect(page.locator('#mlvgrid .lv').nth(39)).toHaveAttribute('aria-label', 'Level 40, 7 ô, màn thử thách');
   await expect(page.locator('#mLvTxt')).toHaveText('Lưới 6×6 · 7 ô sáng · nhìn 3,1 giây');
   await expect(page.locator('#mStart')).toHaveText('Chơi Level 40 · thử thách');

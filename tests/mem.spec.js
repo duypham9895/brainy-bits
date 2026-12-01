@@ -1,7 +1,7 @@
 // Ô Sáng Ghi Nhớ: regression tests for MEM-1..MEM-4, the missed-list items and the reward layer.
 // Uses Playwright's fake clock so the multi-second "show" phases run instantly.
 import { test, expect, pickLevel as pickTile } from './fixtures.js';
-import { phase, untilPhase, winRound, loseRound } from './mem-helpers.js';
+import { phase, advanceMs, untilPhase, winRound, loseRound } from './mem-helpers.js';
 
 async function open(page, { lv } = {}) {
   await page.clock.install();
@@ -213,7 +213,7 @@ test('neon-12: Back mid-round pauses Mem and keeps the round; resume continues i
   await expect(page.locator('#mGrid')).toHaveCSS('visibility', 'visible');
   await expect(page.locator('#mGrid .mtile.ok')).toHaveCount(1);
   for (const i of ts.slice(1)) await page.locator('#mGrid .mtile').nth(i).click();
-  await page.clock.runFor(1100);
+  await advanceMs(page, 1100);
   await expect(page.locator('#mresult')).toBeVisible();
   await expect(page.locator('#mrBig')).toHaveText('2/2');
 });

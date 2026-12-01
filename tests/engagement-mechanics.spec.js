@@ -1,5 +1,6 @@
 import { test, expect, pickLevel } from './fixtures.js';
 import { feedAll, tapFish } from './koi-helpers.js';
+import { untilPhase, winRound, loseRound } from './mem-helpers.js';
 
 function siblingOverlaps(rects) {
   const out = [];
@@ -305,33 +306,10 @@ test.describe('Track 2 Core & Meta Engagement Mechanics', () => {
     await page.goto('/#nho');
     await page.click('#mStart');
 
-    const waitPhase = async want => {
-      for (let i = 0; i < 50; i++) {
-        await page.clock.runFor(100);
-        if (await page.evaluate(() => window.__mem.phase) === want) return;
-      }
-      throw new Error(`mem never reached phase ${want}`);
-    };
-
-    // Round 1 (perfect): click all target tiles.
-    await waitPhase('input');
-    const r1Targets = await page.evaluate(() => window.__mem.targets);
-    for (const idx of r1Targets) await page.locator('#mGrid button').nth(idx).click();
-    await page.clock.runFor(1000);
-
-    // Round 2 (fail): click a non-target tile.
-    await waitPhase('input');
-    const badIdx = await page.evaluate(() => {
-      const ts = new Set(window.__mem.targets);
-      const count = document.querySelectorAll('#mGrid button').length;
-      for (let i = 0; i < count; i++) if (!ts.has(i)) return i;
-      return -1;
-    });
-    await page.locator('#mGrid button').nth(badIdx).click();
-    await page.clock.runFor(1400);
-
-    // Round 3 at 1-1 enters deciding state.
-    await waitPhase('show');
+    // Round 1 (perfect), Round 2 (fail), then Round 3 at 1-1 enters deciding state.
+    await winRound(page);
+    await loseRound(page);
+    await untilPhase(page, 'show');
     const layout = await page.evaluate(() => {
       const pill = document.getElementById('mRound');
       const hint = document.getElementById('mHint');

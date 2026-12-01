@@ -89,6 +89,7 @@ test('level grid shows 40 levels; L11+ say how many fish and how fast', async ({
   await expect(lv.nth(38).locator('small')).toHaveText('12 cá');
   await expect(lv.nth(38)).toHaveAttribute('aria-label', 'Level 39, 12 cá');
   await expect(lv.nth(39).locator('small')).toHaveText('13 cá');
+  await expect(lv.nth(39).locator('.peaktag')).toHaveText('thử thách');
   await expect(lv.nth(39)).toHaveAttribute('aria-label', 'Level 40, 13 cá, màn thử thách');
   await pickLevel(page, '#klvgrid', 30);
   await expect(page.locator('#kLevelTxt')).toHaveText('13 cá koi + 5 cá xám · chờ 3,2 giây giữa 2 lần cho ăn · cá bơi nhanh ×1,4, đổi hướng ×1,3');
