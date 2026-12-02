@@ -13,17 +13,18 @@ async function openTrain(page, init) {
   return errors;
 }
 
-test('the level grid shows 40 levels and the hub/daily cap agrees', async ({ page }) => {
+test('the level grid shows 41 levels and the hub/daily cap agrees', async ({ page }) => {
   const errors = await openTrain(page);
-  await expect(page.locator('#lvgrid .lv')).toHaveCount(40);
+  await expect(page.locator('#lvgrid .lv')).toHaveCount(41);
   await expect(page.locator('#lvgrid .lv').nth(34)).toHaveAttribute('aria-label', 'Level 35, 15 ga, màn thử thách');
   await expect(page.locator('#lvgrid .lv').nth(35)).toHaveAttribute('aria-label', 'Level 36, 15 ga');
   await expect(page.locator('#lvgrid .lv').nth(36)).toHaveAttribute('aria-label', 'Level 37, 15 ga');
   await expect(page.locator('#lvgrid .lv').nth(37)).toHaveAttribute('aria-label', 'Level 38, 15 ga');
   await expect(page.locator('#lvgrid .lv').nth(38)).toHaveAttribute('aria-label', 'Level 39, 15 ga');
   await expect(page.locator('#lvgrid .lv').nth(39)).toHaveAttribute('aria-label', 'Level 40, 15 ga, màn thử thách');
+  await expect(page.locator('#lvgrid .lv').nth(40)).toHaveAttribute('aria-label', 'Level 41, 15 ga');
   const r = await page.evaluate(() => ({ usesTable: __rtd.usesTable, max: __rtd.LV_MAX, bb: BB.LV_MAX.train, bbd: BBD.maxLevel('train') }));
-  expect(r).toEqual({ usesTable: true, max: 40, bb: 40, bbd: 40 });
+  expect(r).toEqual({ usesTable: true, max: 41, bb: 41, bbd: 41 });
   expect(errors).toEqual([]);
 });
 
@@ -74,25 +75,25 @@ test('corrupt progress does not crash the game on boot', async ({ page }) => {
     localStorage.clear();
     localStorage.setItem('bb_stats', '{bad'); localStorage.setItem('bb_tablev_train', 'zz'); localStorage.setItem('rtd_best3', '3');
     sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
-  await expect(page.locator('#lvgrid .lv')).toHaveCount(40);
+  await expect(page.locator('#lvgrid .lv')).toHaveCount(41);
   await expect(page.locator('#startBtn')).toHaveText('Chơi Level 4 · 7 ga');
   expect(errors).toEqual([]);
 });
 
-test('level 40 (peak) can be picked and started, with its table parameters', async ({ page }) => {
+test('level 41 (breather) can be picked and started, with its table parameters', async ({ page }) => {
   const errors = await openTrain(page);
-  await pickLevel(page, '#lvgrid', 40);
-  await expect(page.locator('#lvgrid .lv').nth(39)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#lvgrid .lv').nth(39).locator('.peaktag')).toHaveText('thử thách');
-  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 40 · thử thách');
-  await expect(page.locator('#hLevel')).toHaveText('Level 40 · 15 ga');
+  await pickLevel(page, '#lvgrid', 41);
+  await expect(page.locator('#lvgrid .lv').nth(40)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#lvgrid .lv').nth(40).locator('.peaktag')).toHaveCount(0);
+  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 41 · 15 ga');
+  await expect(page.locator('#hLevel')).toHaveText('Level 41 · 15 ga');
   await page.click('#startBtn');
   const s = await page.evaluate(() => ({ state: __rtd.state, level: __rtd.level, spec: { ...__rtd.spec },
-    want: { ...BBD.level('train', 40) }, ga: __rtd.map.stations.length }));
+    want: { ...BBD.level('train', 41) }, ga: __rtd.map.stations.length }));
   expect(s.state).toBe('countdown');
-  expect(s.level).toBe(40);
+  expect(s.level).toBe(41);
   expect(s.spec).toEqual(s.want);
-  expect(s.spec.kind).toBe('peak');
+  expect(s.spec.kind).toBe('breather');
   expect(s.ga).toBe(15);
   expect(errors).toEqual([]);
 });
@@ -112,7 +113,7 @@ test('next-level flow: L11 leads on to L12, a peak announces the breather', asyn
   expect(await page.evaluate(() => __rtd.level)).toBe(16);
 });
 
-test('passing level 30 leads to L31 breather, L31 → L32 → L33 → L34 → L35 peak → L36 breather → L37 step → L38 step → L39 step → L40 peak, and L40 records stars and shows the finished state', async ({ page }) => {
+test('passing level 30 leads to L31 breather, L31 → L32 → L33 → L34 → L35 peak → L36 breather → L37 step → L38 step → L39 step → L40 peak → L41 breather, and L41 records stars and shows the finished state', async ({ page }) => {
   await openTrain(page);
   await page.click('#startBtn');
   await page.evaluate(() => __rtd.endWith(30, 20, 20));
@@ -173,18 +174,23 @@ test('passing level 30 leads to L31 breather, L31 → L32 → L33 → L34 → L3
   await expect(page.locator('#rTitle')).toHaveText('Qua Level 39! 🎉');
   await expect(page.locator('#rDetail')).toHaveText('Level 40: tàu ra dày hơn.');
   await expect(page.locator('#rNext')).toHaveText('Level 40 · thử thách →');
-  await expect(page.locator('#result .bb-cue')).toContainText('Level 40 là màn thử thách.');
-  await expect(page.locator('#result .bb-cue')).not.toContainText('Level 41');
+  await expect(page.locator('#result .bb-cue')).toContainText('Level 40 là màn thử thách. Qua được thì Level 41 nhẹ lại.');
   await page.click('#rNext');
   expect(await page.evaluate(() => __rtd.level)).toBe(40);
   await page.evaluate(() => __rtd.endWith(40, 20, 20));
-  await expect(page.locator('#rTitle')).toContainText('Xong cả 40 level');
+  await expect(page.locator('#rTitle')).toHaveText('Qua Level 40! 🎉');
+  await expect(page.locator('#rDetail')).toHaveText('Level 41 là màn nghỉ: tàu ra thưa hơn.');
+  await expect(page.locator('#rNext')).toHaveText('Level 41 →');
+  await page.click('#rNext');
+  expect(await page.evaluate(() => __rtd.level)).toBe(41);
+  await page.evaluate(() => __rtd.endWith(41, 20, 20));
+  await expect(page.locator('#rTitle')).toContainText('Xong cả 41 level');
   await expect(page.locator('#rNext')).toHaveText('Chọn level khác');
   await page.click('#rNext');
   await expect(page.locator('#menu')).toBeVisible();
-  expect(await page.evaluate(() => [trainBest(), BB.gameStats('train').best, +localStorage.getItem('rtd_best3'), BB.gameStats('train').stars[40]])).toEqual([40, 40, 40, 3]);
-  await expect(page.locator('#bestTxt')).toHaveText('Đã qua cả 40 level');
-  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 40 · thử thách');
+  expect(await page.evaluate(() => [trainBest(), BB.gameStats('train').best, +localStorage.getItem('rtd_best3'), BB.gameStats('train').stars[41]])).toEqual([41, 41, 41, 3]);
+  await expect(page.locator('#bestTxt')).toHaveText('Đã qua cả 41 level');
+  await expect(page.locator('#startBtn')).toHaveText('Chơi Level 41 · 15 ga');
 });
 
 test('old progress keys still count: rtd_best3 only, and bb_stats stars', async ({ page }) => {
@@ -217,11 +223,11 @@ test('without the table (script blocked) the game still boots on the old 11 leve
   expect(errors).toEqual([]);
 });
 
-test('320 px phone: 40 tiles fit without sideways scroll; switch tap targets stay ≥ 44 px', async ({ page }) => {
+test('320 px phone: 41 tiles fit without sideways scroll; switch tap targets stay ≥ 44 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openTrain(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await pickLevel(page, '#lvgrid', 40);
+  await pickLevel(page, '#lvgrid', 41);
   await page.click('#startBtn');
   const t = await page.evaluate(() => {
     const cell = __rtd.cell, TR = cell * 0.48;
