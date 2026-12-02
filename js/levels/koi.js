@@ -37,7 +37,7 @@
   const levels = ROWS.map(([koi, decoys, spdMul, turnMul, cd]) => ({ koi, decoys, cd, spdMul, turnMul }));
   if (BBD && BBD.register) BBD.register('koi', {
     version: 2,
-    maxLevel: 40,
+    maxLevel: 41,
     legacyLevels,
     levels,
     knobs: [
@@ -52,7 +52,9 @@
       { name: 'cd', max: 3.2, hardCap: 3.2, step: 0.05, source: 'code: koi.js:48 cap' },
       // 5.3 (was 5.4, daily 2026-11-27): leaves L1–45 bit-exact unchanged; delays the 6th decoy from breather L46
       // to L51 so L46 does not drop weak below G4 (was 0.549).
-      { name: 'decoys', int: true, max: 5.3, hardCap: 6, curve: 'linear', changeOn: 'breather', source: 'A, cap is a guess' },
+      // 5.23 (was 5.3, daily 2026-12-02): leaves L1–50 bit-exact unchanged; shifts the 6th decoy from breather
+      // L51 to L56 so CI breather L51 keeps 5 decoys and stays above G4.
+      { name: 'decoys', int: true, max: 5.23, hardCap: 6, curve: 'linear', changeOn: 'breather', source: 'A, cap is a guess' },
       // Speed trades against target count (R:cognitive, Alvarez & Franconeri 2007).
       // 1.415 (was 1.42, daily 2026-11-27): leaves L1–42 (including all shipped L1–35 & L36) bit-exact unchanged;
       // keeps breather L46 at ×1.30 so weak clears G4 (0.623 vs 0.600) while L47+ climbs to ×1.45.
@@ -68,7 +70,9 @@
     // Generated levels: a peak adds one koi and turns the fish 0.1 more (as L30 does over L29), a breather slows
     // the fish one notch pair (−0.1, as L26 does) and keeps 12 koi. Tuned with calibrate.mjs koi --n 2000 --to 40.
     peak: [{ knob: 'koi', by: 1 }, { knob: 'turnMul', by: 0.1 }],
-    relief: [{ knob: 'spdMul', by: 0.1 }],
+    // 0.15 (was 0.1, daily 2026-12-02): leaves L1–50 bit-exact unchanged (L31/L36/L41/L46 clamp to L26 ×1.30);
+    // keeps CI breather L51 at ×1.30 (weak 0.6005 ≥ 0.60 G4).
+    relief: [{ knob: 'spdMul', by: 0.15 }],
     // Fast fish (×1.25 and up) never come with a full pond: at most 14 koi then (the L1–40 tracking limit).
     derive: r => (r.spdMul > 1.25 && r.koi > 14 ? { koi: 14 } : null),
     // Every generated peak must beat the level before it and the previous peak; the first one that cannot

@@ -64,7 +64,7 @@
   if (BBD && BBD.register) BBD.register('train', {
     version: 2,          // v1 = legacy 11 levels + generated 12..30. Level numbers keep their meaning, so the
                          // default migration (keep best and stars as they are) is the right one: no `migrate`.
-    maxLevel: 40,
+    maxLevel: 41,
     legacyLevels,
     levels,
     knobs: [
@@ -77,7 +77,9 @@
     ],
     priority: ['base', 'burstP'],
     lighterKnobs: ['base'],
-    relief: [{ knob: 'base', by: 0.35 }],
+    // 0.40 (was 0.35, daily 2026-12-02): L1–40 stay bit-exact unchanged (L31/L36 clamp to L26 base 3.48);
+    // keeps generated breathers L41, L46 and CI breather L51 (weak 0.617) above G4 floor 0.60.
+    relief: [{ knob: 'base', by: 0.40 }],
     // 0.14 (was 0.20, daily 2026-11-26): L35 is the first generated peak, so L1–34 stay bit-exact unchanged;
     // keeps L35 right on p* (0.676 vs 0.676) and keeps CI peak L45 inside gate B (0.611 vs p* 0.651).
     peak: [{ knob: 'base', by: 0.14 }],
@@ -85,7 +87,7 @@
     // continues from the trend, not from a peak (a peak anchor would make L32 harder than L30).
     overrides: { 30: { base: 2.98, burstP: 0.20 } },
     derive: r => ({ speedVar: r.legacy ? 0 : (r.burstP > 0 ? +(Math.min(0.14, 0.06 + r.burstP * 0.4)).toFixed(2) : 0) }),
-    // Full N (1200), 2026-12-01: every gate green on L1–40 and on generated L41–50; G7 SKIP. No gate waivers.
+    // Full N (1200), 2026-12-02: every gate green on L1–41 and on generated L42–51; G7 SKIP. No gate waivers.
     meta: { table: 'js/levels/train.js', game: 'js/train.js + js/train-map.js',
       touch: 'tap target = nearest switch within max(32, TR+16) px, clipped by the nearest switch ≥ √2 cells away: ≥ 54 px at 320 px; drawn disc ≥ 44 px (A-5, js/train.js DISC_MIN_R)' },
   });

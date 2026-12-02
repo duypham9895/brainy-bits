@@ -56,7 +56,7 @@
   const levels = V2.map(([size, t, disp]) => ({ size, t, k: 0.3, disp }));
   if (BBD && BBD.register) BBD.register('mem', {
     version: 2,
-    maxLevel: 40,
+    maxLevel: 41,
     legacyLevels,
     levels,
     // Knobs below drive L31+ only and follow the same template as rows 6–30: steps hold 6 tiles and spread
@@ -66,9 +66,11 @@
     // So generated steps are never easier than L29, and the L31 breather (6−1 tiles, disp 0.1−0.05) equals L26.
     // t and k move on a slow 'quad' curve: p* falls only ~0.3 points a level past L30 and +1 tile costs the
     // median ~4 points, so t holds 6 until ~L51, then climbs to its cap by ~L110 (BBD.exhausted by L120).
-    // Calibrated green at N=1200 for L31–50. Run calibrate before raising maxLevel past 50 (DIFFICULTY-RULES §2).
+    // Calibrated green at N=1200 for L31–51. Run calibrate before raising maxLevel past 51 (DIFFICULTY-RULES §2).
     knobs: [
-      { name: 't', int: true, start: 6, startAt: 30, max: 6.12, hardCap: 15, curve: 'quad', source: 'MERGED-SPEC §4.2 mem; R:cognitive (Luck & Vogel 1997, Cowan 2001)' },
+      // 6.11 (was 6.12, daily 2026-12-02): leaves L1–50 bit-exact unchanged; holds CI breather L51 at 5 tiles
+      // (raw 6.485 → 6 minus 1) instead of jumping to 6 tiles, while still hitting hardCap 15 at L118.
+      { name: 't', int: true, start: 6, startAt: 30, max: 6.11, hardCap: 15, curve: 'quad', source: 'MERGED-SPEC §4.2 mem; R:cognitive (Luck & Vogel 1997, Cowan 2001)' },
       { name: 'size', int: true, max: 6, hardCap: 6, source: 'A=B: size ≤ 6 keeps tiles ≥ 44 px at 320 px (css/mem.css)' },
       // k = seconds of viewing per tile; show = 1 + k·t. Stays 0.3 through L41: time never binds at ≤ 7 tiles
       // in the sim. Floor 0.18 is a guess (A), to be fit from playtest.
@@ -80,7 +82,9 @@
     ],
     priority: ['t', 'disp', 'k'],
     lighterKnobs: ['t', 'k'],
-    relief: [{ knob: 't', by: 1 }, { knob: 'disp', by: 0.05 }],
+    // disp relief 0.10 (was 0.05, daily 2026-12-02): leaves L1–40 bit-exact unchanged (L31/L36 clamp to L26 0.05);
+    // keeps breathers L41/L46 at 0.05 and CI breather L51 at 0.10 (weak 0.616 ≥ 0.60 G4).
+    relief: [{ knob: 't', by: 1 }, { knob: 'disp', by: 0.10 }],
     peak: [{ knob: 't', by: 1 }],
     derive: r => ({ show: +(1.0 + r.k * r.t).toFixed(2) }),
     meta: { rounds: 3, need: 2, staggerMs: 25, table: 'js/levels/mem.js', game: 'js/mem.js',
