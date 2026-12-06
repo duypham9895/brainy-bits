@@ -31,16 +31,16 @@ async function pickLevel(page, L) {
   await page.click('#mStart');
 }
 
-test('engine wired: game plays table v2 from BBD, LV_MAX = 41, in-page fallback = table v1 (legacyLevels)', async ({ page }) => {
+test('engine wired: game plays table v2 from BBD, LV_MAX = 42, in-page fallback = table v1 (legacyLevels)', async ({ page }) => {
   await open(page);
   const r = await page.evaluate(() => {
     const m = window.__mem, now = [], v1 = [];
-    for (let L = 1; L <= 41; L++) { const b = BBD.level('mem', L); now.push([m.spec(L), { t: b.t, size: b.size, show: b.show, disp: b.disp }]); }
+    for (let L = 1; L <= 42; L++) { const b = BBD.level('mem', L); now.push([m.spec(L), { t: b.t, size: b.size, show: b.show, disp: b.disp }]); }
     for (let L = 1; L <= 13; L++) { const o = BBD.spec('mem').legacy[L - 1]; v1.push([m.legacySpec(L), { t: o.t, size: o.size, show: o.show, disp: o.disp }]); }
     return { uses: m.usesBBD, max: m.LV_MAX, bbMax: BB.LV_MAX.mem, bbd: BBD.maxLevel('mem'), ver: BBD.version('mem'), now, v1 };
   });
   expect(r.uses).toBe(true);
-  expect([r.max, r.bbMax, r.bbd, r.ver]).toEqual([41, 41, 41, 2]);
+  expect([r.max, r.bbMax, r.bbd, r.ver]).toEqual([42, 42, 42, 2]);
   for (const [game, bbd] of r.now) expect(game).toEqual(bbd);
   for (const [fallback, v1] of r.v1) expect(fallback).toEqual(v1);
 });
@@ -53,21 +53,21 @@ test('menu copy states a rule that holds for table v2 (no "mỗi level thêm 1 �
   await expect(page.locator('#mLvTxt')).toHaveText('Lưới 4×4 · 3 ô sáng · nhìn 1,9 giây');
 });
 
-test('level grid shows 41 levels; L41 (breather) is startable and plays with its BBD parameters', async ({ page }) => {
-  await open(page, { mem_lv: '41' });
-  await expect(page.locator('#mlvgrid .lv')).toHaveCount(41);
-  await pickTile(page, '#mlvgrid', 41);
-  await expect(page.locator('#mlvgrid .lv').nth(40)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#mlvgrid .lv').nth(40).locator('.peaktag')).toHaveCount(0);
-  await expect(page.locator('#mlvgrid .lv').nth(40)).toHaveAttribute('aria-label', 'Level 41, 5 ô');
-  await expect(page.locator('#mLvTxt')).toHaveText('Lưới 6×6 · 5 ô sáng · nhìn 2,5 giây');
-  await expect(page.locator('#mStart')).toHaveText('Chơi Level 41 · 5 ô');
+test('level grid shows 42 levels; L42 (step) is startable and plays with its BBD parameters', async ({ page }) => {
+  await open(page, { mem_lv: '42' });
+  await expect(page.locator('#mlvgrid .lv')).toHaveCount(42);
+  await pickTile(page, '#mlvgrid', 42);
+  await expect(page.locator('#mlvgrid .lv').nth(41)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#mlvgrid .lv').nth(41).locator('.peaktag')).toHaveCount(0);
+  await expect(page.locator('#mlvgrid .lv').nth(41)).toHaveAttribute('aria-label', 'Level 42, 6 ô');
+  await expect(page.locator('#mLvTxt')).toHaveText('Lưới 6×6 · 6 ô sáng · nhìn 2,8 giây');
+  await expect(page.locator('#mStart')).toHaveText('Chơi Level 42 · 6 ô');
   await page.click('#mStart');
   await untilPhase(page, 'input');
-  await expect(page.locator('#mLevel')).toContainText('Level 41');
+  await expect(page.locator('#mLevel')).toContainText('Level 42');
   const s = await page.evaluate(() => ({ level: window.__mem.level, n: document.querySelectorAll('#mGrid .mtile').length,
     lit: window.__mem.targets.length, w: document.querySelector('#mGrid .mtile').getBoundingClientRect().width }));
-  expect(s).toMatchObject({ level: 41, n: 36, lit: 5 });
+  expect(s).toMatchObject({ level: 42, n: 36, lit: 6 });
   expect(s.w).toBeGreaterThanOrEqual(44);
 });
 
@@ -87,7 +87,7 @@ test('v1 progress survives the v2 table: mem_lv = 14 + old stars → 13 levels p
 
 test('corrupt bb_stats and a junk version marker do not break the menu', async ({ page }) => {
   await open(page, { mem_lv: '4', bb_stats: '{bad', bb_tablev_mem: 'zz' });
-  await expect(page.locator('#mlvgrid .lv')).toHaveCount(41);
+  await expect(page.locator('#mlvgrid .lv')).toHaveCount(42);
   await expect(page.locator('#mlvgrid .lv.done')).toHaveCount(3);
   expect(await page.evaluate(() => localStorage.getItem('bb_tablev_mem'))).toBe('2');
 });
@@ -105,7 +105,7 @@ test('next-level flow: pass L13 → L14 → result names what changes next', asy
   expect(await page.evaluate(() => localStorage.getItem('mem_lv'))).toBe('15');
 });
 
-test('finished state after L41: L30 → L31 → L32 → L33 → L34 → L35 → L36 → L37 → L38 → L39 → L40 → L41, L41 records stars and shows "Đã qua hết 41 level"', async ({ page }) => {
+test('finished state after L42: L30 → L31 → L32 → L33 → L34 → L35 → L36 → L37 → L38 → L39 → L40 → L41 → L42, L42 records stars and shows "Đã qua hết 42 level"', async ({ page }) => {
   test.slow();
   await open(page, { mem_lv: '30' });
   await pickLevel(page, 30);
@@ -166,9 +166,14 @@ test('finished state after L41: L30 → L31 → L32 → L33 → L34 → L35 → 
   await expect(page.locator('#mrNext')).toHaveText('Level 41 →');
   await page.click('#mrNext');
   await winRound(page); await winRound(page);
-  await expect(page.locator('#mrTitle')).toContainText('Qua Level 41, level cuối');
-  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 41');
+  await expect(page.locator('#mrTitle')).toHaveText('Qua Level 41! 🎉');
+  await expect(page.locator('#mrDetail')).toContainText('Level 42 có 6 ô sáng.');
+  await expect(page.locator('#mrNext')).toHaveText('Level 42 →');
+  await page.click('#mrNext');
+  await winRound(page); await winRound(page);
+  await expect(page.locator('#mrTitle')).toContainText('Qua Level 42, level cuối');
+  await expect(page.locator('#mrNext')).toHaveText('Chơi lại Level 42');
   await page.click('#mrMenu');
-  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 41 level');
-  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best, localStorage.getItem('mem_lv'), BB.gameStats('mem').stars[41]])).toEqual([41, 41, '42', 3]);
+  await expect(page.locator('#mBestTxt')).toHaveText('Đã qua hết 42 level');
+  expect(await page.evaluate(() => [window.memBest(), BB.gameStats('mem').best, localStorage.getItem('mem_lv'), BB.gameStats('mem').stars[42]])).toEqual([42, 42, '43', 3]);
 });

@@ -56,7 +56,7 @@
   const levels = V2.map(([size, t, disp]) => ({ size, t, k: 0.3, disp }));
   if (BBD && BBD.register) BBD.register('mem', {
     version: 2,
-    maxLevel: 41,
+    maxLevel: 42,
     legacyLevels,
     levels,
     // Knobs below drive L31+ only and follow the same template as rows 6–30: steps hold 6 tiles and spread
@@ -66,7 +66,7 @@
     // So generated steps are never easier than L29, and the L31 breather (6−1 tiles, disp 0.1−0.05) equals L26.
     // t and k move on a slow 'quad' curve: p* falls only ~0.3 points a level past L30 and +1 tile costs the
     // median ~4 points, so t holds 6 until ~L51, then climbs to its cap by ~L110 (BBD.exhausted by L120).
-    // Calibrated green at N=1200 for L31–51. Run calibrate before raising maxLevel past 51 (DIFFICULTY-RULES §2).
+    // Calibrated green at N=1200 for L31–52. Run calibrate before raising maxLevel past 52 (DIFFICULTY-RULES §2).
     knobs: [
       // 6.11 (was 6.12, daily 2026-12-02): leaves L1–50 bit-exact unchanged; holds CI breather L51 at 5 tiles
       // (raw 6.485 → 6 minus 1) instead of jumping to 6 tiles, while still hitting hardCap 15 at L118.
