@@ -376,7 +376,7 @@ test('maxLevel follows E2 and content-only games refuse to invent levels', () =>
   assert.equal(B.maxLevel('word'), 50);
   B.CONFIG.E2_WORD_LEVELS = 30; assert.equal(B.maxLevel('word'), 30);
   B.CONFIG.E2_WORD_LEVELS = 40; assert.equal(B.maxLevel('word'), 40);
-  const MAX = { train: 42, koi: 42, mem: 42, rain: 41 };
+  const MAX = { train: 42, koi: 42, mem: 42, rain: 42 };
   for (const g of KNOB_GAMES) assert.equal(B.maxLevel(g), MAX[g], g);
   assert.throws(() => B.level('word', 51), /content-only/);   // vm realm: match by message
   assert.throws(() => B.level('mem', 0), /integer ≥ 1/);
@@ -394,7 +394,7 @@ test('lighter(): one notch easier, ≤ 15%, carries the E4 config', () => {
   assert.equal(l1.lighterKnob, 'k'); assert.ok(l1.show > B.level('mem', 1).show);
   const tr = B.lighter('train', 20), tb = B.level('train', 20);
   assert.ok(tr.base > tb.base && (tr.base - tb.base) / tb.base <= 0.15 + 1e-9);
-  for (const g of KNOB_GAMES) for (let L = 1; L <= 41; L++) {
+  for (const g of KNOB_GAMES) for (let L = 1; L <= 42; L++) {
     const x = B.lighter(g, L);
     if (x.noChange) continue;
     const k = B.spec(g).knobs.find(q => q.name === x.lighterKnob);
