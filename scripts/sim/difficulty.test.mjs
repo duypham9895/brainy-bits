@@ -376,7 +376,7 @@ test('maxLevel follows E2 and content-only games refuse to invent levels', () =>
   assert.equal(B.maxLevel('word'), 50);
   B.CONFIG.E2_WORD_LEVELS = 30; assert.equal(B.maxLevel('word'), 30);
   B.CONFIG.E2_WORD_LEVELS = 40; assert.equal(B.maxLevel('word'), 40);
-  const MAX = { train: 42, koi: 42, mem: 42, rain: 42 };
+  const MAX = { train: 43, koi: 42, mem: 42, rain: 42 };
   for (const g of KNOB_GAMES) assert.equal(B.maxLevel(g), MAX[g], g);
   assert.throws(() => B.level('word', 51), /content-only/);   // vm realm: match by message
   assert.throws(() => B.level('mem', 0), /integer ≥ 1/);
@@ -394,7 +394,7 @@ test('lighter(): one notch easier, ≤ 15%, carries the E4 config', () => {
   assert.equal(l1.lighterKnob, 'k'); assert.ok(l1.show > B.level('mem', 1).show);
   const tr = B.lighter('train', 20), tb = B.level('train', 20);
   assert.ok(tr.base > tb.base && (tr.base - tb.base) / tb.base <= 0.15 + 1e-9);
-  for (const g of KNOB_GAMES) for (let L = 1; L <= 42; L++) {
+  for (const g of KNOB_GAMES) for (let L = 1; L <= B.maxLevel(g); L++) {
     const x = B.lighter(g, L);
     if (x.noChange) continue;
     const k = B.spec(g).knobs.find(q => q.name === x.lighterKnob);
@@ -699,7 +699,7 @@ describe('train: table v2, one template for every level', () => {
   test('train v2: L1..30 authored, keyed by level number, on the sawtooth; touch targets ≥ 44 px', async () => {
     const B = loadBBD(), A = await import(new URL('./adapters/train.mjs', import.meta.url).href);
     assert.equal(B.version('train'), 2);
-    assert.equal(B.maxLevel('train'), 42);
+    assert.equal(B.maxLevel('train'), 43);
     assert.equal(B.authoredCount('train'), 30);
     assert.equal(B.level('train', 1).stations, 5);
     for (let L = 1; L <= 30; L++) {
@@ -769,7 +769,7 @@ describe('train: table v2, one template for every level', () => {
   test('train: no step is easier than the step before (same stations: base never rises)', () => {
     const B = loadBBD();
     let prevStep = B.level('train', 1);
-    for (let L = 2; L <= 42; L++) {
+    for (let L = 2; L <= 43; L++) {
       const r = B.level('train', L), p = B.level('train', L - 1);
       if (r.kind !== 'breather' && r.stations === p.stations) assert.ok(r.base <= p.base + 1e-9, `L${L} base ${r.base} > L${L - 1} ${p.base}`);
       if (r.kind === 'step' && r.stations === prevStep.stations)
@@ -810,10 +810,10 @@ describe('train: table v2, one template for every level', () => {
     assert.equal(n.ls.get('bb_tablev_train'), '3');
   });
 
-  // Zero failures and zero waivers at full N on the authored L1..30 and the generated L31..52 ("+10 levels" from
+  // Zero failures and zero waivers at full N on the authored L1..30 and the generated L31..53 ("+10 levels" from
   // the rule alone). One run so G2/G3 also see the L30 → L31 seam. G7 stays SKIP (pass: null).
-  test('train: every gate green at N=1200 on L1..52, no waivers', async () => {
-    const r = await calibrate('train', { n: 1200, to: 52, write: false, quiet: true });
+  test('train: every gate green at N=1200 on L1..53, no waivers', async () => {
+    const r = await calibrate('train', { n: 1200, to: 53, write: false, quiet: true });
     assert.deepEqual(failsByGate(r), {});
     assert.deepEqual(r.waived, []);
     assert.equal(r.ok, true);
