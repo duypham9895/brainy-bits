@@ -37,7 +37,7 @@
   const levels = ROWS.map(([koi, decoys, spdMul, turnMul, cd]) => ({ koi, decoys, cd, spdMul, turnMul }));
   if (BBD && BBD.register) BBD.register('koi', {
     version: 2,
-    maxLevel: 42,
+    maxLevel: 43,
     legacyLevels,
     levels,
     knobs: [
@@ -48,7 +48,9 @@
       // same level L43 where spdMul steps to 1.45 (which failed B at L43: median 0.661 vs p* 0.715).
       // 12.11 (was 12.15, daily 2026-11-30): leaves L1–48 (all shipped L1–38 and L39) bit-exact unchanged; keeps
       // CI step L49 at 12 koi (spdMul 1.45, passes Gate B) and breather L51 at 12 koi (exhausted stays at L65).
-      { name: 'koi', int: true, start: 12, startAt: 30, max: 12.11, hardCap: 15, curve: 'quad', source: 'code: koi.js params()' },
+      // 12.08 (was 12.11, daily 2026-12-07): leaves L1–51 (all shipped L1–42 and L43) bit-exact unchanged; keeps
+      // CI steps L52–54 at 12 koi (spdMul 1.45, passes Gate B) while L55 peak stays 14 koi and exhausted stays at L65.
+      { name: 'koi', int: true, start: 12, startAt: 30, max: 12.08, hardCap: 15, curve: 'quad', source: 'code: koi.js params()' },
       { name: 'cd', max: 3.2, hardCap: 3.2, step: 0.05, source: 'code: koi.js:48 cap' },
       // 5.3 (was 5.4, daily 2026-11-27): leaves L1–45 bit-exact unchanged; delays the 6th decoy from breather L46
       // to L51 so L46 does not drop weak below G4 (was 0.549).
