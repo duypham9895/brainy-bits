@@ -75,11 +75,11 @@ for (const vp of VIEWPORTS) {
       }
     });
 
-    test('koi L15 & L43: fish inside pond, ≥48x44 hit ellipse, bounded average crowding', async ({ page }) => {
+    test('koi L15 & L44: fish inside pond, ≥48x44 hit ellipse, bounded average crowding', async ({ page }) => {
       await page.addInitScript(SEED_INIT);
       await page.goto('/#koi');
       await expect(page.locator('#kmenu')).toBeVisible();
-      for (const L of [15, 43]) {
+      for (const L of [15, 44]) {
         await pickLevel(page, '#klvgrid', L);
         await page.click('#kStartBtn');
         expect(await checkCanvasAndViewport(page, 'kcv', '#khud')).toEqual([]);
@@ -145,12 +145,12 @@ for (const vp of VIEWPORTS) {
       }
     });
 
-    test('rain L15 & L43: natural spawns stay inside canvas, pad keys ≥28x44 with zero overlap', async ({ page }) => {
+    test('rain L15 & L44: natural spawns stay inside canvas, pad keys ≥28x44 with zero overlap', async ({ page }) => {
       await page.clock.install();
       await page.addInitScript(SEED_INIT);
       await page.goto('/#mua');
       await expect(page.locator('#rmenu')).toBeVisible();
-      for (const L of [15, 43]) {
+      for (const L of [15, 44]) {
         await pickLevel(page, '#rlvgrid', L);
         await page.click('#rStart');
         await page.clock.runFor(6500);
