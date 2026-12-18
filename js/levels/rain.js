@@ -188,7 +188,7 @@
     if (!BBD || typeof BBD.register !== 'function' || BBD.games().includes('rain')) return false;
     BBD.register('rain', {
       version: 2,
-      maxLevel: 49,
+      maxLevel: 50,
       // Duy 2026-11-22 (A): rain waives G9 only. Reported WAIVED, never PASS; every other gate still binds.
       gateWaivers: { G9: 'Duy 2026-11-22 (A): under human.mjs the weak bot computes ~1.4x slower than the median bot, '
         + 'so at the L15 peak weak tops out near 0.65 (tier 10) while the median is already 0.97 and fails B; '
@@ -217,6 +217,9 @@
       peak: [{ knob: 'every', by: 0.13 }, { knob: 'fall', by: 0.30 }],
       // Breather = the E4 safety net, as at L16/21/26: short chain (25 → 10 drops), one extra life, slower rain.
       relief: [{ knob: 'target', by: 15 }, { knob: 'lives', by: 1 }, { knob: 'fall', by: 0.95 }, { knob: 'every', by: 0.6 }],
+      // Unshipped CI peak L55 (daily 2026-12-18): leaves shipped L1–49 and new L50 (6.84/2.22) bit-exact unchanged;
+      // places L55 halfway between L50 and hardCap (6.80/2.20) so L55 < L50 and CI peak L60 (6.80/2.20) < L55.
+      overrides: { 55: { fall: 6.82, every: 2.21 } },
       meta: { table: 'js/levels/rain.js', game: 'js/rain.js', maxDrops: 5, maxAnswer: 999 },
     });
     return true;
